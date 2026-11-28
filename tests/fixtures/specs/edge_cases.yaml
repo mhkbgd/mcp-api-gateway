@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info: { title: Edge cases, version: "1" }
+paths:
+  /nodes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getNode
+      summary: Recursive schema and 3.0 nullable
+      parameters:
+        - name: id
+          in: query
+          description: clashes with the path param of the same name
+          schema: { type: integer, nullable: true }
+        - name: X-Trace
+          in: header
+          schema: { type: string }
+        - name: Authorization
+          in: header
+          schema: { type: string }
+        - name: score
+          in: query
+          schema: { type: number, minimum: 0, exclusiveMinimum: true, example: 3 }
+      responses: { "200": { description: ok } }
+    put:
+      operationId: putNode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Node" }
+      responses: { "200": { description: ok } }
+  /upload:
+    post:
+      operationId: uploadThing
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { type: object, properties: { file: { type: string, format: binary } } }
+      responses: { "200": { description: ok } }
+  /cookie:
+    get:
+      operationId: needsCookie
+      parameters:
+        - { name: session, in: cookie, schema: { type: string } }
+      responses: { "200": { description: ok } }
+  /form:
+    post:
+      operationId: submitForm
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, properties: { a: { type: string } } }
+      responses: { "200": { description: ok } }
+  /this/is/a/really/long/path/that/keeps/going/and/going/forever/{thing}:
+    get:
+      parameters:
+        - { name: thing, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+  /external:
+    get:
+      operationId: usesExternalRef
+      parameters:
+        - $ref: "shared.yaml#/components/parameters/Limit"
+      responses: { "200": { description: ok } }
+components:
+  schemas:
+    Node:
+      type: object
+      required: [name, id]
+      properties:
+        id: { type: integer, readOnly: true }
+        name: { type: string, x-internal: true }
+        parent: { $ref: "#/components/schemas/Node" }
+        tags:
+          type: array
+          items: { type: string }
+          example: [a, b]

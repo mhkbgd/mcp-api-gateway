@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../schemas/api.schema.json
+id: petstore
+display_name: "Swagger Petstore"
+description: "Demo pet store API (public Swagger demo). Shows API-key upstream auth via Key Vault."
+enabled: true
+
+openapi:
+  source: "openapi.json"
+  url: "https://petstore3.swagger.io/api/v3/openapi.json"
+  sha256: "00441c05add60f28da55eb4563d3fb6bbda364ba8eb7b381e2e2c98613005c82"
+
+upstream:
+  # Override with PETSTORE_BASE_URL (e.g. the offline Prism mock in docker-compose).
+  base_url: "${PETSTORE_BASE_URL:-https://petstore3.swagger.io/api/v3}"
+  timeout_seconds: 20
+  default_headers: { "Accept": "application/json" }
+  forward_headers: []
+  tls_verify: ${PETSTORE_TLS_VERIFY:-true}
+  allow_private_network: ${UPSTREAM_ALLOW_PRIVATE_NETWORK:-false}
+
+upstream_auth:
+  type: api_key
+  in: header
+  name: "api_key"
+  value: "secret://petstore-api-key" # any value works against the public demo
+
+tools:
+  include:
+    - tag: "pet"
+    - tag: "store"
+  exclude:
+    - path: "/user/**"
+  overrides:
+    getPetById:
+      name: "get_pet"
+      description: "Fetch a single pet by its numeric ID."
+      read_only: true
+    findPetsByStatus:
+      max_tool_output_chars: 20000
+    getInventory:
+      name: "get_inventory"
+      description: "Return pet inventories by status (a map of status -> count)."
+    getOrderById:
+      name: "get_order"
+
+rate_limits:
+  per_user: { requests: 60, per_seconds: 60 }

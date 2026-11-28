@@ -1,0 +1,214 @@
+[
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Weather forecast for a location\n\nReturns hourly and/or daily weather forecasts for the given WGS84 coordinates. Request at least one of `hourly`, `daily` or `current` variables, e.g. hourly=[\"temperature_2m\",\"precipitation\"] or daily=[\"temperature_2m_max\",\"temperature_2m_min\",\"precipitation_sum\"]. Use timezone=\"auto\" to get local times.\n\nHTTP: GET /v1/forecast",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "current": {
+          "description": "Current-conditions variables to return.",
+          "items": {
+            "enum": [
+              "temperature_2m",
+              "relative_humidity_2m",
+              "apparent_temperature",
+              "precipitation",
+              "weather_code",
+              "wind_speed_10m"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "daily": {
+          "description": "Daily aggregated weather variables to return (requires timezone).",
+          "items": {
+            "enum": [
+              "weather_code",
+              "temperature_2m_max",
+              "temperature_2m_min",
+              "apparent_temperature_max",
+              "apparent_temperature_min",
+              "sunrise",
+              "sunset",
+              "precipitation_sum",
+              "precipitation_probability_max",
+              "wind_speed_10m_max",
+              "uv_index_max"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "forecast_days": {
+          "default": 7,
+          "description": "Number of forecast days (0-16).",
+          "maximum": 16,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hourly": {
+          "description": "Hourly weather variables to return.",
+          "items": {
+            "enum": [
+              "temperature_2m",
+              "relative_humidity_2m",
+              "apparent_temperature",
+              "precipitation_probability",
+              "precipitation",
+              "rain",
+              "snowfall",
+              "weather_code",
+              "cloud_cover",
+              "wind_speed_10m",
+              "wind_direction_10m",
+              "wind_gusts_10m",
+              "uv_index"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "latitude": {
+          "description": "Latitude in decimal degrees (WGS84), e.g. 60.17 for Helsinki.",
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        },
+        "longitude": {
+          "description": "Longitude in decimal degrees (WGS84), e.g. 24.94 for Helsinki.",
+          "maximum": 180,
+          "minimum": -180,
+          "type": "number"
+        },
+        "precipitation_unit": {
+          "default": "mm",
+          "enum": [
+            "mm",
+            "inch"
+          ],
+          "type": "string"
+        },
+        "temperature_unit": {
+          "default": "celsius",
+          "enum": [
+            "celsius",
+            "fahrenheit"
+          ],
+          "type": "string"
+        },
+        "timezone": {
+          "default": "GMT",
+          "description": "IANA timezone name such as Europe/Helsinki, or \"auto\" to resolve from coordinates.",
+          "type": "string"
+        },
+        "wind_speed_unit": {
+          "default": "kmh",
+          "enum": [
+            "kmh",
+            "ms",
+            "mph",
+            "kn"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "open_meteo__forecast",
+    "params": [
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "latitude",
+        "required": true,
+        "style": "form",
+        "wire_name": "latitude"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "longitude",
+        "required": true,
+        "style": "form",
+        "wire_name": "longitude"
+      },
+      {
+        "explode": false,
+        "location": "query",
+        "prop": "hourly",
+        "required": false,
+        "style": "form",
+        "wire_name": "hourly"
+      },
+      {
+        "explode": false,
+        "location": "query",
+        "prop": "daily",
+        "required": false,
+        "style": "form",
+        "wire_name": "daily"
+      },
+      {
+        "explode": false,
+        "location": "query",
+        "prop": "current",
+        "required": false,
+        "style": "form",
+        "wire_name": "current"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "timezone",
+        "required": false,
+        "style": "form",
+        "wire_name": "timezone"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "forecast_days",
+        "required": false,
+        "style": "form",
+        "wire_name": "forecast_days"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "temperature_unit",
+        "required": false,
+        "style": "form",
+        "wire_name": "temperature_unit"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "wind_speed_unit",
+        "required": false,
+        "style": "form",
+        "wire_name": "wind_speed_unit"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "precipitation_unit",
+        "required": false,
+        "style": "form",
+        "wire_name": "precipitation_unit"
+      }
+    ],
+    "path": "/v1/forecast",
+    "title": "Weather forecast for a location"
+  }
+]

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Welcome, {{ user.name or user.username or "there" }}</h1>
+    <p class="muted">Here is what you can use through the gateway, and how to connect.</p>
+  </div>
+  <div class="roles" aria-label="Your roles">
+    {% for r in user.roles %}<span class="chip">{{ r }}</span>{% else %}<span class="chip chip-muted">No roles assigned</span>{% endfor %}
+  </div>
+</section>
+
+{% if apis %}
+<section class="stats" aria-label="Access summary">
+  <div class="stat"><span class="stat-value">{{ summary.apis }}</span><span class="stat-label">API{{ "s" if summary.apis != 1 }}</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.tools }}</span><span class="stat-label">tool{{ "s" if summary.tools != 1 }} you can call</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.read_only }}</span><span class="stat-label">read-only</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.writes }}</span><span class="stat-label">can change data</span></div>
+</section>
+{% endif %}
+
+<section aria-labelledby="apis-h" class="section">
+  <div class="section-head">
+    <h2 id="apis-h">Your APIs</h2>
+    {% if apis %}
+    <label class="search">
+      <span class="visually-hidden">Filter endpoints</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" placeholder="Filter by path, tool or summary" data-filter="endpoints" autocomplete="off">
+    </label>
+    {% endif %}
+  </div>
+
+  {% if not apis %}
+  <div class="card empty">
+    <svg class="empty-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="26" rx="4"/><path d="M8 20h32M18 28h12"/></svg>
+    <h3>No access yet</h3>
+    <p>{{ access_text }}</p>
+    {% if access_url %}<a class="btn btn-primary" href="{{ access_url }}">Request access</a>{% endif %}
+  </div>
+  {% endif %}
+
+  <p class="no-matches muted" hidden data-no-matches>No endpoints match your filter.</p>
+
+  {% for api in apis %}
+  <details class="card api" open data-api>
+    <summary class="api-head">
+      <div>
+        <h3 class="api-name">{{ api.display_name }}</h3>
+        {% if api.description %}<p class="muted api-desc">{{ api.description }}</p>{% endif %}
+      </div>
+      <div class="api-meta">
+        <span class="chip">{{ api.tools|length }} tool{{ "s" if api.tools|length != 1 }}</span>
+        <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+    </summary>
+    <div class="table-wrap">
+      <table class="endpoints">
+        <thead>
+          <tr><th scope="col">Endpoint</th><th scope="col">Tool name</th><th scope="col">What it does</th><th scope="col">Access</th></tr>
+        </thead>
+        <tbody>
+        {% for t in api.tools %}
+          <tr data-search="{{ (t.method ~ ' ' ~ t.path ~ ' ' ~ t.name ~ ' ' ~ t.summary)|lower }}">
+            <td data-label="Endpoint"><span class="method m-{{ t.method|lower }}">{{ t.method }}</span> <code class="path">{{ t.path }}</code></td>
+            <td data-label="Tool name"><span class="copy-row"><code>{{ t.name }}</code><button type="button" class="btn-copy" data-copy="{{ t.name }}" aria-label="Copy tool name {{ t.name }}">Copy</button></span></td>
+            <td data-label="What it does"><span>{{ t.summary or "—" }}</span></td>
+            <td data-label="Access">
+              {% if t.read_only %}<span class="badge badge-ok">Read-only</span>{% else %}<span class="badge badge-warn">Changes data</span>{% endif %}
+              {% if t.rules %}<span class="why" title="Allowed by policy rule{{ 's' if t.rules|length > 1 }}: {{ t.rules|join(', ') }}">via {{ t.rules|join(", ") }}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+
+<section aria-labelledby="connect-h" class="section">
+  <div class="section-head"><h2 id="connect-h">Connect your client</h2></div>
+  <div class="card connect">
+    <div class="tabs" role="tablist" aria-label="Client">
+      <button role="tab" aria-selected="true" aria-controls="tab-claude" id="t-claude">Claude</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-claude-code" id="t-claude-code" tabindex="-1">Claude Code</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-vscode" id="t-vscode" tabindex="-1">VS Code</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-generic" id="t-generic" tabindex="-1">Other clients</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-curl" id="t-curl" tabindex="-1">curl</button>
+    </div>
+
+    <div role="tabpanel" id="tab-claude" aria-labelledby="t-claude" class="panel">
+      <ol class="steps">
+        <li>In Claude, open <strong>Settings → Connectors</strong> and choose <strong>Add custom connector</strong>.</li>
+        <li>Paste the server URL:
+          <div class="field"><code>{{ connect.mcp_url }}</code><button type="button" class="btn-copy" data-copy="{{ connect.mcp_url }}">Copy</button></div>
+        </li>
+        <li>Open <strong>Advanced settings</strong> and paste the OAuth Client ID (leave the secret empty):
+          <div class="field"><code>{{ connect.client_id }}</code><button type="button" class="btn-copy" data-copy="{{ connect.client_id }}">Copy</button></div>
+        </li>
+        <li>Click <strong>Connect</strong> and sign in with your work account.</li>
+      </ol>
+    </div>
+
+    <div role="tabpanel" id="tab-claude-code" aria-labelledby="t-claude-code" class="panel" hidden>
+      <p>Add the server, then run <code>/mcp</code> inside Claude Code to sign in:</p>
+      <div class="codeblock"><pre><code>{{ connect.claude_code }}</code></pre><button type="button" class="btn-copy" data-copy-from="prev">Copy</button></div>
+    </div>
+
+    <div role="tabpanel" id="tab-vscode" aria-labelledby="t-vscode" class="panel" hidden>
+      <p>Add this to <code>.vscode/mcp.json</code> (or your user MCP settings), start the server and sign in when prompted:</p>
+      <div class="codeblock"><pre><code>{{ connect.vscode_json }}</code></pre><button type="button" class="btn-copy" data-copy-from="prev">Copy</button></div>
+    </div>
+
+    <div role="tabpanel" id="tab-generic" aria-labelledby="t-generic" class="panel" hidden>
+      <p>Any MCP client that supports Streamable HTTP and OAuth with a pre-registered client ID:</p>
+      <dl class="fields">
+        <dt>Server URL</dt>
+        <dd class="field"><code>{{ connect.mcp_url }}</code><button type="button" class="btn-copy" data-copy="{{ connect.mcp_url }}">Copy</button></dd>
+        <dt>Authorization server</dt>
+        <dd class="field"><code>{{ connect.authorization_server }}</code><button type="button" class="btn-copy" data-copy="{{ connect.authorization_server }}">Copy</button></dd>
+        <dt>Scope</dt>
+        <dd class="field"><code>{{ connect.scopes }}</code><button type="button" class="btn-copy" data-copy="{{ connect.scopes }}">Copy</button></dd>
+        <dt>Client ID</dt>
+        <dd class="field"><code>{{ connect.client_id }}</code><button type="button" class="btn-copy" data-copy="{{ connect.client_id }}">Copy</button></dd>
+      </dl>
+    </div>
+
+    <div role="tabpanel" id="tab-curl" aria-labelledby="t-curl" class="panel" hidden>
+      <p>Quick test from a terminal:</p>
+      <div class="codeblock"><pre><code>{{ connect.curl }}</code></pre><button type="button" class="btn-copy" data-copy-from="prev">Copy</button></div>
+    </div>
+  </div>
+  <p class="muted small note">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    Role changes apply the next time your client gets a new token, usually within 60 to 90 minutes.
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+# Authorization and infrastructure changes need security / platform review (spec 12).
+/config/policies.yaml   @your-org/security-reviewers
+/tests/policy_cases/    @your-org/security-reviewers
+/infra/                 @your-org/platform-team
+/.github/workflows/     @your-org/platform-team
+/src/mcp_gateway/auth/  @your-org/security-reviewers
+/src/mcp_gateway/policy/ @your-org/security-reviewers

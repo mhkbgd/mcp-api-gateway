@@ -1,0 +1,41 @@
+name: e2e
+
+on:
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
+  schedule:
+    - cron: "17 3 * * *" # nightly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  e2e:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.E2E_CLIENT_ID }} # test app registration with app roles assigned
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Get an app-only token for the gateway (requires allow_app_tokens=true in dev)
+        id: token
+        run: |
+          TOKEN=$(az account get-access-token --resource "api://${{ vars.GATEWAY_CLIENT_ID }}" --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+      - run: uv run pytest tests/e2e -m e2e -v
+        env:
+          E2E_GATEWAY_URL: ${{ vars.GATEWAY_URL }}
+          E2E_TOKEN: ${{ steps.token.outputs.token }}
+          E2E_EXPECTED_TOOLS: ${{ vars.E2E_EXPECTED_TOOLS }}

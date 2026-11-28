@@ -1,0 +1,83 @@
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [build-push]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Image digest to deploy (sha256:...). Promoted by digest, never rebuilt."
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  resolve:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.d.outputs.digest }}
+    steps:
+      - if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: image-digest
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - id: d
+        run: |
+          if [ -n "${{ inputs.digest }}" ]; then echo "digest=${{ inputs.digest }}" >> "$GITHUB_OUTPUT";
+          else echo "digest=$(cat digest.txt)" >> "$GITHUB_OUTPUT"; fi
+
+  deploy:
+    needs: resolve
+    strategy:
+      max-parallel: 1
+      matrix:
+        env: [dev, prod] # prod waits for the environment's required reviewers
+    runs-on: ubuntu-latest
+    environment: ${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Promote image by digest
+        if: matrix.env == 'prod'
+        run: |
+          az acr import --name "${{ vars.ACR_NAME }}" --force \
+            --source "${{ vars.DEV_ACR_LOGIN_SERVER }}/mcp-gateway@${{ needs.resolve.outputs.digest }}" \
+            --image "mcp-gateway:promoted-${GITHUB_SHA::7}"
+      - name: Roll out
+        run: |
+          az containerapp update \
+            --name "${{ vars.CONTAINER_APP_NAME }}" --resource-group "${{ vars.RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/mcp-gateway@${{ needs.resolve.outputs.digest }}" \
+            --set-env-vars "GIT_SHA=${GITHUB_SHA}"
+      - name: Wait for the new revision
+        run: |
+          for i in $(seq 1 60); do
+            STATE=$(az containerapp revision list -n "${{ vars.CONTAINER_APP_NAME }}" -g "${{ vars.RESOURCE_GROUP }}" \
+              --query "[?properties.active] | sort_by(@, &properties.createdTime)[-1].properties.runningState" -o tsv)
+            echo "revision state: $STATE"
+            [ "$STATE" = "Running" ] || [ "$STATE" = "RunningAtMaxScale" ] && exit 0
+            sleep 10
+          done
+          echo "revision did not become ready" >&2; exit 1
+      - name: Smoke test
+        env:
+          URL: ${{ vars.GATEWAY_URL }}
+        run: |
+          set -euo pipefail
+          curl -fsS "$URL/readyz"
+          curl -fsS "$URL/.well-known/oauth-protected-resource/mcp" | jq -e '.resource and .authorization_servers'
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/mcp" -H 'content-type: application/json' -d '{}')
+          test "$CODE" = "401"
+          curl -sI -X POST "$URL/mcp" -H 'content-type: application/json' -d '{}' | grep -i '^www-authenticate: Bearer resource_metadata='

@@ -1,0 +1,160 @@
+{
+  "$defs": {
+    "EndpointPattern": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "default": "*",
+          "title": "Method",
+          "type": "string"
+        },
+        "path": {
+          "default": "/**",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "title": "EndpointPattern",
+      "type": "object"
+    },
+    "PolicyRule": {
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "title": "Api",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "effect": {
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Effect",
+          "type": "string"
+        },
+        "endpoints": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/EndpointPattern"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoints"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "principals": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Principals",
+          "type": "array"
+        },
+        "tools": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tools"
+        }
+      },
+      "required": [
+        "id",
+        "principals",
+        "effect",
+        "api"
+      ],
+      "title": "PolicyRule",
+      "type": "object"
+    },
+    "PrincipalGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "users": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Users",
+          "type": "array"
+        }
+      },
+      "title": "PrincipalGroup",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "default": {
+      "const": "deny",
+      "title": "Default",
+      "type": "string"
+    },
+    "principals": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PrincipalGroup"
+      },
+      "title": "Principals",
+      "type": "object"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/PolicyRule"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "strict": {
+      "default": true,
+      "title": "Strict",
+      "type": "boolean"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "default"
+  ],
+  "title": "PolicyConfig",
+  "type": "object"
+}

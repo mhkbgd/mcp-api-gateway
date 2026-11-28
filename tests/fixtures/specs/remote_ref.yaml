@@ -1,0 +1,9 @@
+openapi: 3.1.0
+info: { title: Remote, version: "1" }
+paths:
+  /x:
+    get:
+      operationId: remote
+      parameters:
+        - $ref: "https://example.com/params.yaml#/Limit"
+      responses: { "200": { description: ok } }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ gateway_name }}{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 11h14M9 16h9M9 21h14" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>{{ gateway_name }}</span>
+      </a>
+      {% if user %}
+      <nav class="nav" aria-label="Main">
+        <a href="/" {% if active == "home" %}aria-current="page"{% endif %}>Your access</a>
+        {% if is_admin %}<a href="/admin" {% if active == "admin" %}aria-current="page"{% endif %}>Policy explorer</a>{% endif %}
+      </nav>
+      <details class="account">
+        <summary aria-label="Account menu for {{ user.name or user.username or user.user_id }}">
+          <span class="avatar" aria-hidden="true">{{ ((user.name or user.username or "?")[:1])|upper }}</span>
+          <span class="account-name">{{ user.name or user.username or user.user_id }}</span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="account-menu">
+          <p class="account-id">{{ user.username or user.user_id }}</p>
+          {% if csrf %}
+          <form method="post" action="/auth/logout">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="btn btn-ghost btn-block">Sign out</button>
+          </form>
+          {% endif %}
+        </div>
+      </details>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap main" id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>mcp-gateway v{{ version }} · <code>{{ git_sha }}</code></span>
+      {% if docs_url %}<a href="{{ docs_url }}">Documentation</a>{% endif %}
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    {% if signed_out %}<p class="banner banner-info" role="status">You have been signed out.</p>{% endif %}
+    <p class="eyebrow">Model Context Protocol gateway</p>
+    <h1>Connect your AI assistant to company APIs, safely.</h1>
+    <p class="lead">
+      {{ gateway_name }} exposes internal and partner APIs as tools for Claude, VS Code and other MCP clients.
+      You only see the tools your roles allow, and every call is checked and logged.
+    </p>
+    {% if login_enabled %}
+    <a class="btn btn-primary btn-lg" href="/auth/login">
+      {% if login_label == "Sign in with Microsoft" %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>{% endif %}
+      {{ login_label }}
+    </a>
+    <p class="muted small">Sign in to see which APIs you can use and how to connect your client.</p>
+    {% else %}
+    <p class="banner banner-warn">Web sign-in is not configured for this deployment.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="features" aria-label="How it works">
+  <article class="feature">
+    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    <h2>Role-based access</h2>
+    <p>Your Entra ID roles decide which APIs and endpoints you can use. Anything not explicitly allowed is denied.</p>
+  </article>
+  <article class="feature">
+    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="18" r="3"/></svg>
+    <h2>Every call is audited</h2>
+    <p>Each tool call is rate limited and recorded, so you and your security team know what happened.</p>
+  </article>
+  <article class="feature">
+    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+    <h2>Works with your tools</h2>
+    <p>Copy-paste setup for Claude, Claude Code, VS Code and any client that speaks MCP over HTTP.</p>
+  </article>
+</section>
+{% endblock %}

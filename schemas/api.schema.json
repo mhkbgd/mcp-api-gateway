@@ -1,0 +1,590 @@
+{
+  "$defs": {
+    "ApiKeyAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "in": {
+          "enum": [
+            "header",
+            "query"
+          ],
+          "title": "In",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "const": "api_key",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "in",
+        "name",
+        "value"
+      ],
+      "title": "ApiKeyAuth",
+      "type": "object"
+    },
+    "ApiRateLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "per_user": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "per_user_per_tool": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ApiRateLimits",
+      "type": "object"
+    },
+    "AzureManagedIdentityAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Client Id"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "type": {
+          "const": "azure_managed_identity",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "scope"
+      ],
+      "title": "AzureManagedIdentityAuth",
+      "type": "object"
+    },
+    "BasicAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "password": {
+          "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+          "title": "Password",
+          "type": "string"
+        },
+        "type": {
+          "const": "basic",
+          "title": "Type",
+          "type": "string"
+        },
+        "username": {
+          "title": "Username",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "username",
+        "password"
+      ],
+      "title": "BasicAuth",
+      "type": "object"
+    },
+    "BearerAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "token": {
+          "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+          "title": "Token",
+          "type": "string"
+        },
+        "type": {
+          "const": "bearer",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "token"
+      ],
+      "title": "BearerAuth",
+      "type": "object"
+    },
+    "NoneAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "none",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "NoneAuth",
+      "type": "object"
+    },
+    "OAuth2ClientCredentialsAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "audience": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience"
+        },
+        "client_id": {
+          "title": "Client Id",
+          "type": "string"
+        },
+        "client_secret": {
+          "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+          "title": "Client Secret",
+          "type": "string"
+        },
+        "scopes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scopes",
+          "type": "array"
+        },
+        "token_url": {
+          "title": "Token Url",
+          "type": "string"
+        },
+        "type": {
+          "const": "oauth2_client_credentials",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "token_url",
+        "client_id",
+        "client_secret"
+      ],
+      "title": "OAuth2ClientCredentialsAuth",
+      "type": "object"
+    },
+    "OpenApiSource": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-fA-F0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "OpenApiSource",
+      "type": "object"
+    },
+    "OperationMatcher": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Id"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        }
+      },
+      "title": "OperationMatcher",
+      "type": "object"
+    },
+    "OperationOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "destructive": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destructive"
+        },
+        "max_tool_output_chars": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Tool Output Chars"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "read_only": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read Only"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "title": "OperationOverride",
+      "type": "object"
+    },
+    "Rate": {
+      "additionalProperties": false,
+      "properties": {
+        "per_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Per Seconds",
+          "type": "number"
+        },
+        "requests": {
+          "exclusiveMinimum": 0,
+          "title": "Requests",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requests",
+        "per_seconds"
+      ],
+      "title": "Rate",
+      "type": "object"
+    },
+    "ToolsSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "exclude": {
+          "items": {
+            "$ref": "#/$defs/OperationMatcher"
+          },
+          "title": "Exclude",
+          "type": "array"
+        },
+        "include": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/OperationMatcher"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Include"
+        },
+        "overrides": {
+          "additionalProperties": {
+            "$ref": "#/$defs/OperationOverride"
+          },
+          "title": "Overrides",
+          "type": "object"
+        }
+      },
+      "title": "ToolsSelection",
+      "type": "object"
+    },
+    "UpstreamConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_private_network": {
+          "default": false,
+          "title": "Allow Private Network",
+          "type": "boolean"
+        },
+        "allowed_hosts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Hosts",
+          "type": "array"
+        },
+        "base_url": {
+          "title": "Base Url",
+          "type": "string"
+        },
+        "default_headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Default Headers",
+          "type": "object"
+        },
+        "forward_headers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Forward Headers",
+          "type": "array"
+        },
+        "max_concurrency": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Concurrency"
+        },
+        "timeout_seconds": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout Seconds"
+        },
+        "tls_verify": {
+          "default": true,
+          "title": "Tls Verify",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "base_url"
+      ],
+      "title": "UpstreamConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "display_name": {
+      "title": "Display Name",
+      "type": "string"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "openapi": {
+      "$ref": "#/$defs/OpenApiSource"
+    },
+    "rate_limits": {
+      "$ref": "#/$defs/ApiRateLimits"
+    },
+    "tools": {
+      "$ref": "#/$defs/ToolsSelection"
+    },
+    "upstream": {
+      "$ref": "#/$defs/UpstreamConfig"
+    },
+    "upstream_auth": {
+      "discriminator": {
+        "mapping": {
+          "api_key": "#/$defs/ApiKeyAuth",
+          "azure_managed_identity": "#/$defs/AzureManagedIdentityAuth",
+          "basic": "#/$defs/BasicAuth",
+          "bearer": "#/$defs/BearerAuth",
+          "none": "#/$defs/NoneAuth",
+          "oauth2_client_credentials": "#/$defs/OAuth2ClientCredentialsAuth"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NoneAuth"
+        },
+        {
+          "$ref": "#/$defs/ApiKeyAuth"
+        },
+        {
+          "$ref": "#/$defs/BearerAuth"
+        },
+        {
+          "$ref": "#/$defs/BasicAuth"
+        },
+        {
+          "$ref": "#/$defs/OAuth2ClientCredentialsAuth"
+        },
+        {
+          "$ref": "#/$defs/AzureManagedIdentityAuth"
+        }
+      ],
+      "title": "Upstream Auth"
+    }
+  },
+  "required": [
+    "id",
+    "display_name",
+    "openapi",
+    "upstream"
+  ],
+  "title": "ApiConfig",
+  "type": "object"
+}

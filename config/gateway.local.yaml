@@ -1,0 +1,32 @@
+# Local development overlay, merged over gateway.yaml when ENV=local (spec 13).
+# Uses the local mock OIDC issuer (devtools/mock_issuer.py) and SECRET_* env vars instead of Key Vault.
+# Authentication is NOT disabled locally: the same token validation code path runs as in Azure.
+
+gateway:
+  public_base_url: "${PUBLIC_BASE_URL:-http://localhost:8000}"
+  allowed_origins:
+    - "http://localhost:8000"
+    - "http://localhost:6274" # MCP Inspector UI
+    - "http://127.0.0.1:6274"
+
+auth:
+  provider: generic_oidc
+  entra: null
+  generic_oidc:
+    issuer: "${OIDC_ISSUER:-http://localhost:8080}"
+    # Inside docker-compose the gateway reaches the issuer at http://oidc:8080, while tokens carry
+    # the browser-facing issuer http://localhost:8080.
+    discovery_url: "${OIDC_DISCOVERY_URL:-}"
+    audiences: ["mcp-gateway"]
+    required_scopes: ["mcp.access"]
+    allow_app_tokens: true
+    claims: { user_id: "oid", name: "name", username: "preferred_username", roles: "roles", groups: "groups", tenant: "tid" }
+  web_login:
+    client_id: "mcp-gateway-web"
+
+secrets:
+  provider: env # secret://petstore-api-key -> $SECRET_PETSTORE_API_KEY
+  keyvault_uri: null
+
+rate_limits:
+  backend: "${RATE_LIMIT_BACKEND:-memory}"

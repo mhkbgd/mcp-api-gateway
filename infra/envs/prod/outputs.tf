@@ -1,0 +1,12 @@
+output "gateway_url" { value = local.public_url }
+output "mcp_endpoint_url" { value = "${local.public_url}/mcp" }
+output "client_id" { value = module.entra_app.client_id }
+output "scope" { value = module.entra_app.scope }
+output "tenant_id" { value = data.azurerm_client_config.current.tenant_id }
+output "acr_login_server" { value = module.acr.login_server }
+output "acr_name" { value = module.acr.name }
+output "key_vault_uri" { value = module.kv.uri }
+output "key_vault_name" { value = module.kv.name }
+output "log_analytics_workspace_id" { value = module.logs.customer_id }
+output "container_app_name" { value = module.app.name }
+output "resource_group_name" { value = module.rg.name }

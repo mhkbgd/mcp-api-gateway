@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../schemas/policies.schema.json
+# RBAC for the gateway (spec 6.4). Default deny; explicit deny wins over allow.
+# Changes need security review (CODEOWNERS) and must keep tests/policy_cases green.
+version: 1
+default: deny
+
+principals: # named groupings, reusable in rules (OR across roles / groups / users)
+  weather_users:
+    roles: ["Weather.Reader"]
+  pet_readers:
+    roles: ["Pets.Reader", "Pets.Admin"]
+  pet_admins:
+    roles: ["Pets.Admin"]
+    groups: ["00000000-0000-0000-0000-00000000a001"] # Entra group object IDs (prefer app roles)
+  gateway_admins:
+    roles: ["Gateway.Admin"]
+
+rules:
+  - id: weather-read
+    description: "Weather readers can call all forecast endpoints"
+    principals: [weather_users]
+    effect: allow
+    api: open-meteo
+    endpoints:
+      - { method: "GET", path: "/v1/**" }
+
+  - id: pets-read
+    description: "Pet readers can read pets and the store inventory"
+    principals: [pet_readers]
+    effect: allow
+    api: petstore
+    endpoints:
+      - { method: "GET", path: "/pet/**" }
+      - { method: "GET", path: "/store/inventory" }
+
+  - id: pets-write
+    description: "Pet admins can use every petstore tool (deletes are still blocked below)"
+    principals: [pet_admins]
+    effect: allow
+    api: petstore
+    tools: ["petstore__*"]
+
+  - id: admins-everything
+    description: "Gateway admins can use every tool (deletes are still blocked below)"
+    principals: [gateway_admins]
+    effect: allow
+    api: "*"
+
+  - id: no-deletes-ever
+    description: "Nobody can call DELETE endpoints through the gateway"
+    principals: ["*"]
+    effect: deny
+    api: "*"
+    endpoints:
+      - { method: "DELETE", path: "/**" }

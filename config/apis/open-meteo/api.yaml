@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schemas/api.schema.json
+id: open-meteo
+display_name: "Open-Meteo Weather"
+description: "Free weather forecast API (no API key). Hourly and daily forecasts for any coordinates."
+enabled: true
+
+openapi:
+  # Hand-written minimal OpenAPI 3.1 spec: the Open-Meteo repo no longer publishes one at a stable path
+  # (checked 2026-11-29). See docs/open-items.md.
+  source: "openapi.yaml"
+
+upstream:
+  base_url: "${OPEN_METEO_BASE_URL:-https://api.open-meteo.com}"
+  timeout_seconds: 15
+  default_headers: { "Accept": "application/json" }
+  tls_verify: ${OPEN_METEO_TLS_VERIFY:-true}
+  allow_private_network: ${UPSTREAM_ALLOW_PRIVATE_NETWORK:-false}
+
+upstream_auth:
+  type: none
+
+tools:
+  include:
+    - operation_id: "forecast"
+  overrides:
+    forecast:
+      read_only: true
+      max_tool_output_chars: 40000

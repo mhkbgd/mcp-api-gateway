@@ -1,0 +1,34 @@
+# Expected access for the demo roles (spec 15). Every policy change must keep these green.
+
+# Weather.Reader: forecast only
+- { principal: { roles: [Weather.Reader] }, tool: open_meteo__forecast, expected: allow, rule_ids: [weather-read] }
+- { principal: { roles: [Weather.Reader] }, tool: petstore__get_pet, expected: deny }
+
+# Pets.Reader: GET pet endpoints + inventory
+- { principal: { roles: [Pets.Reader] }, tool: petstore__get_pet, expected: allow, rule_ids: [pets-read] }
+- { principal: { roles: [Pets.Reader] }, tool: petstore__find_pets_by_status, expected: allow }
+- { principal: { roles: [Pets.Reader] }, tool: petstore__get_inventory, expected: allow }
+- { principal: { roles: [Pets.Reader] }, tool: petstore__get_order, expected: deny }
+- { principal: { roles: [Pets.Reader] }, tool: petstore__add_pet, expected: deny }
+- { principal: { roles: [Pets.Reader] }, tool: petstore__update_pet, expected: deny }
+- { principal: { roles: [Pets.Reader] }, tool: open_meteo__forecast, expected: deny }
+
+# Pets.Admin: all petstore tools except deletes
+- { principal: { roles: [Pets.Admin] }, tool: petstore__add_pet, expected: allow, rule_ids: [pets-write] }
+- { principal: { roles: [Pets.Admin] }, tool: petstore__get_pet, expected: allow, rule_ids: [pets-read, pets-write] }
+- { principal: { roles: [Pets.Admin] }, tool: petstore__place_order, expected: allow }
+- { principal: { roles: [Pets.Admin] }, tool: petstore__delete_pet, expected: deny, rule_ids: [no-deletes-ever] }
+- { principal: { roles: [Pets.Admin] }, tool: petstore__delete_order, expected: deny, rule_ids: [no-deletes-ever] }
+
+# Pet admin via Entra group instead of app role
+- { principal: { groups: [00000000-0000-0000-0000-00000000a001] }, tool: petstore__add_pet, expected: allow }
+
+# Gateway.Admin: everything, still no deletes
+- { principal: { roles: [Gateway.Admin] }, tool: open_meteo__forecast, expected: allow, rule_ids: [admins-everything] }
+- { principal: { roles: [Gateway.Admin] }, tool: petstore__update_pet, expected: allow }
+- { principal: { roles: [Gateway.Admin] }, tool: petstore__delete_pet, expected: deny }
+
+# No roles: nothing
+- { principal: { roles: [] }, tool: open_meteo__forecast, expected: deny }
+- { principal: { roles: [] }, tool: petstore__get_pet, expected: deny }
+- { principal: { roles: [weather.reader] }, tool: open_meteo__forecast, expected: deny } # role names are case-sensitive

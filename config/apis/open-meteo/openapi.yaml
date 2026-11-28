@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  title: Open-Meteo Forecast API (minimal)
+  version: "1.0"
+  description: >-
+    Hand-maintained subset of https://open-meteo.com/en/docs covering the forecast endpoint.
+servers:
+  - url: https://api.open-meteo.com
+paths:
+  /v1/forecast:
+    get:
+      operationId: forecast
+      tags: [weather]
+      summary: Weather forecast for a location
+      description: >-
+        Returns hourly and/or daily weather forecasts for the given WGS84 coordinates. Request at least one
+        of `hourly`, `daily` or `current` variables, e.g. hourly=["temperature_2m","precipitation"] or
+        daily=["temperature_2m_max","temperature_2m_min","precipitation_sum"]. Use timezone="auto" to get
+        local times.
+      parameters:
+        - name: latitude
+          in: query
+          required: true
+          description: Latitude in decimal degrees (WGS84), e.g. 60.17 for Helsinki.
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: longitude
+          in: query
+          required: true
+          description: Longitude in decimal degrees (WGS84), e.g. 24.94 for Helsinki.
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - name: hourly
+          in: query
+          description: Hourly weather variables to return.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - temperature_2m
+                - relative_humidity_2m
+                - apparent_temperature
+                - precipitation_probability
+                - precipitation
+                - rain
+                - snowfall
+                - weather_code
+                - cloud_cover
+                - wind_speed_10m
+                - wind_direction_10m
+                - wind_gusts_10m
+                - uv_index
+        - name: daily
+          in: query
+          description: Daily aggregated weather variables to return (requires timezone).
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - weather_code
+                - temperature_2m_max
+                - temperature_2m_min
+                - apparent_temperature_max
+                - apparent_temperature_min
+                - sunrise
+                - sunset
+                - precipitation_sum
+                - precipitation_probability_max
+                - wind_speed_10m_max
+                - uv_index_max
+        - name: current
+          in: query
+          description: Current-conditions variables to return.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [temperature_2m, relative_humidity_2m, apparent_temperature, precipitation, weather_code, wind_speed_10m]
+        - name: timezone
+          in: query
+          description: IANA timezone name such as Europe/Helsinki, or "auto" to resolve from coordinates.
+          schema: { type: string, default: GMT }
+        - name: forecast_days
+          in: query
+          description: Number of forecast days (0-16).
+          schema: { type: integer, minimum: 0, maximum: 16, default: 7 }
+        - name: temperature_unit
+          in: query
+          schema: { type: string, enum: [celsius, fahrenheit], default: celsius }
+        - name: wind_speed_unit
+          in: query
+          schema: { type: string, enum: [kmh, ms, mph, kn], default: kmh }
+        - name: precipitation_unit
+          in: query
+          schema: { type: string, enum: [mm, inch], default: mm }
+      responses:
+        "200":
+          description: Forecast data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  latitude: { type: number }
+                  longitude: { type: number }
+                  timezone: { type: string }
+                  hourly: { type: object }
+                  daily: { type: object }
+                  current: { type: object }
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: boolean }
+                  reason: { type: string }

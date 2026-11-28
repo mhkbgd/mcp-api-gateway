@@ -1,0 +1,557 @@
+{
+  "$defs": {
+    "AuditConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "log_arguments": {
+          "default": false,
+          "title": "Log Arguments",
+          "type": "boolean"
+        },
+        "otel": {
+          "$ref": "#/$defs/OtelConfig"
+        },
+        "redact_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Redact Keys",
+          "type": "array"
+        }
+      },
+      "title": "AuditConfig",
+      "type": "object"
+    },
+    "AuthConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "entra": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntraAuth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "generic_oidc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenericOidcAuth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "provider": {
+          "enum": [
+            "entra",
+            "generic_oidc"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "web_login": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WebLogin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "title": "AuthConfig",
+      "type": "object"
+    },
+    "ClaimsMap": {
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "default": "groups",
+          "title": "Groups",
+          "type": "string"
+        },
+        "name": {
+          "default": "name",
+          "title": "Name",
+          "type": "string"
+        },
+        "roles": {
+          "default": "roles",
+          "title": "Roles",
+          "type": "string"
+        },
+        "tenant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tenant"
+        },
+        "user_id": {
+          "default": "sub",
+          "title": "User Id",
+          "type": "string"
+        },
+        "username": {
+          "default": "preferred_username",
+          "title": "Username",
+          "type": "string"
+        }
+      },
+      "title": "ClaimsMap",
+      "type": "object"
+    },
+    "EntraAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_app_tokens": {
+          "default": false,
+          "title": "Allow App Tokens",
+          "type": "boolean"
+        },
+        "audiences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Audiences",
+          "type": "array"
+        },
+        "authority_host": {
+          "default": "https://login.microsoftonline.com",
+          "title": "Authority Host",
+          "type": "string"
+        },
+        "client_id": {
+          "title": "Client Id",
+          "type": "string"
+        },
+        "required_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Scopes",
+          "type": "array"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "client_id"
+      ],
+      "title": "EntraAuth",
+      "type": "object"
+    },
+    "GatewaySection": {
+      "additionalProperties": false,
+      "properties": {
+        "access_request_text": {
+          "default": "Ask your administrator to assign you an app role for this gateway.",
+          "title": "Access Request Text",
+          "type": "string"
+        },
+        "access_request_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Access Request Url"
+        },
+        "admin_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Admin Roles",
+          "type": "array"
+        },
+        "allowed_origins": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Origins",
+          "type": "array"
+        },
+        "docs_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docs Url"
+        },
+        "mcp_path": {
+          "default": "/mcp",
+          "title": "Mcp Path",
+          "type": "string"
+        },
+        "name": {
+          "default": "MCP Gateway",
+          "title": "Name",
+          "type": "string"
+        },
+        "public_base_url": {
+          "title": "Public Base Url",
+          "type": "string"
+        },
+        "tool_name_separator": {
+          "default": "__",
+          "title": "Tool Name Separator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "public_base_url"
+      ],
+      "title": "GatewaySection",
+      "type": "object"
+    },
+    "GenericOidcAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_app_tokens": {
+          "default": false,
+          "title": "Allow App Tokens",
+          "type": "boolean"
+        },
+        "audiences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Audiences",
+          "type": "array"
+        },
+        "claims": {
+          "$ref": "#/$defs/ClaimsMap"
+        },
+        "discovery_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discovery Url"
+        },
+        "issuer": {
+          "title": "Issuer",
+          "type": "string"
+        },
+        "jwks_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Jwks Uri"
+        },
+        "required_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Scopes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "issuer",
+        "audiences"
+      ],
+      "title": "GenericOidcAuth",
+      "type": "object"
+    },
+    "LimitsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_request_body_bytes": {
+          "default": 262144,
+          "exclusiveMinimum": 0,
+          "title": "Max Request Body Bytes",
+          "type": "integer"
+        },
+        "max_response_bytes": {
+          "default": 1048576,
+          "exclusiveMinimum": 0,
+          "title": "Max Response Bytes",
+          "type": "integer"
+        },
+        "max_tool_output_chars": {
+          "default": 100000,
+          "exclusiveMinimum": 0,
+          "title": "Max Tool Output Chars",
+          "type": "integer"
+        },
+        "upstream_timeout_seconds": {
+          "default": 30,
+          "exclusiveMinimum": 0,
+          "title": "Upstream Timeout Seconds",
+          "type": "number"
+        }
+      },
+      "title": "LimitsConfig",
+      "type": "object"
+    },
+    "OtelConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "connection_string": {
+          "anyOf": [
+            {
+              "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connection String"
+        },
+        "enabled": {
+          "default": false,
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "title": "OtelConfig",
+      "type": "object"
+    },
+    "Rate": {
+      "additionalProperties": false,
+      "properties": {
+        "per_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Per Seconds",
+          "type": "number"
+        },
+        "requests": {
+          "exclusiveMinimum": 0,
+          "title": "Requests",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requests",
+        "per_seconds"
+      ],
+      "title": "Rate",
+      "type": "object"
+    },
+    "RateLimitDefaults": {
+      "additionalProperties": false,
+      "properties": {
+        "per_user": {
+          "$ref": "#/$defs/Rate"
+        },
+        "per_user_per_tool": {
+          "$ref": "#/$defs/Rate"
+        }
+      },
+      "title": "RateLimitDefaults",
+      "type": "object"
+    },
+    "RateLimitsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "default": "memory",
+          "enum": [
+            "memory",
+            "redis"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "defaults": {
+          "$ref": "#/$defs/RateLimitDefaults"
+        },
+        "fail_mode": {
+          "default": "open",
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "title": "Fail Mode",
+          "type": "string"
+        },
+        "max_concurrency_per_api": {
+          "default": 20,
+          "exclusiveMinimum": 0,
+          "title": "Max Concurrency Per Api",
+          "type": "integer"
+        },
+        "redis_url": {
+          "anyOf": [
+            {
+              "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redis Url"
+        }
+      },
+      "title": "RateLimitsConfig",
+      "type": "object"
+    },
+    "SecretsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_ttl_seconds": {
+          "default": 300,
+          "minimum": 0,
+          "title": "Cache Ttl Seconds",
+          "type": "integer"
+        },
+        "keyvault_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyvault Uri"
+        },
+        "provider": {
+          "default": "keyvault",
+          "enum": [
+            "keyvault",
+            "env"
+          ],
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "title": "SecretsConfig",
+      "type": "object"
+    },
+    "WebLogin": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "title": "Client Id",
+          "type": "string"
+        },
+        "client_secret": {
+          "anyOf": [
+            {
+              "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Client Secret"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "scopes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scopes",
+          "type": "array"
+        },
+        "session_secret": {
+          "pattern": "^secret://[a-zA-Z0-9-]{1,127}$",
+          "title": "Session Secret",
+          "type": "string"
+        },
+        "session_ttl_minutes": {
+          "default": 480,
+          "exclusiveMinimum": 0,
+          "maximum": 1440,
+          "title": "Session Ttl Minutes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "client_id",
+        "session_secret"
+      ],
+      "title": "WebLogin",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "apis_dir": {
+      "default": "apis",
+      "title": "Apis Dir",
+      "type": "string"
+    },
+    "audit": {
+      "$ref": "#/$defs/AuditConfig"
+    },
+    "auth": {
+      "$ref": "#/$defs/AuthConfig"
+    },
+    "gateway": {
+      "$ref": "#/$defs/GatewaySection"
+    },
+    "limits": {
+      "$ref": "#/$defs/LimitsConfig"
+    },
+    "policies_file": {
+      "default": "policies.yaml",
+      "title": "Policies File",
+      "type": "string"
+    },
+    "rate_limits": {
+      "$ref": "#/$defs/RateLimitsConfig"
+    },
+    "secrets": {
+      "$ref": "#/$defs/SecretsConfig"
+    }
+  },
+  "required": [
+    "gateway",
+    "auth"
+  ],
+  "title": "GatewayConfig",
+  "type": "object"
+}

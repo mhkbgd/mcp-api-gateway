@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Policy explorer · {{ gateway_name }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Policy explorer <span class="badge badge-neutral">Read-only</span></h1>
+    <p class="muted">
+      See what any combination of roles and groups can access, and which rules decide it.
+      Policies change through pull requests to <code>config/policies.yaml</code>, not here.
+    </p>
+  </div>
+</section>
+
+<section class="stats" aria-label="Policy summary">
+  <div class="stat"><span class="stat-value">{{ api_count }}</span><span class="stat-label">APIs</span></div>
+  <div class="stat"><span class="stat-value">{{ tool_count }}</span><span class="stat-label">tools</span></div>
+  <div class="stat"><span class="stat-value">{{ overview.rules|length }}</span><span class="stat-label">rules</span></div>
+  <div class="stat"><span class="stat-value">{{ overview.groups|length }}</span><span class="stat-label">principal groups</span></div>
+</section>
+
+<section class="section" aria-labelledby="explain-h">
+  <div class="section-head"><h2 id="explain-h">Check access</h2></div>
+  <form class="card explain-form" method="get" action="/admin">
+    <fieldset>
+      <legend>Roles</legend>
+      <div class="checks">
+        {% for role in overview.known_roles %}
+        <label class="check"><input type="checkbox" name="roles_pick" value="{{ role }}" {% if role in query.roles %}checked{% endif %}> {{ role }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="form-grid">
+      <label>Other roles (comma separated)
+        <input type="text" name="roles" value="{{ query.roles|reject('in', overview.known_roles)|join(', ') }}" placeholder="roles not listed above">
+      </label>
+      <label>Group object IDs (comma separated)
+        <input type="text" name="groups" value="{{ query.groups|join(', ') }}" placeholder="optional">
+      </label>
+      <label>User object ID
+        <input type="text" name="user" value="{{ query.user }}" placeholder="optional, for user-specific rules">
+      </label>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Check access</button>
+      {% if probed %}<a class="btn btn-ghost" href="/admin">Clear</a>{% endif %}
+    </div>
+  </form>
+
+  {% if probed %}
+  <div class="card result" aria-live="polite">
+    <div class="result-head">
+      <h3>
+        {% if query.roles or query.groups or query.user %}
+          {{ allowed_count }} of {{ tool_count }} tools allowed
+        {% else %}
+          No roles or groups: {{ allowed_count }} of {{ tool_count }} tools allowed
+        {% endif %}
+      </h3>
+      <label class="search">
+        <span class="visually-hidden">Filter tools</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="Filter tools" data-filter="explain" autocomplete="off">
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table class="endpoints">
+        <thead><tr><th scope="col">Decision</th><th scope="col">Tool</th><th scope="col">Endpoint</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+          <tr data-search="{{ (r.name ~ ' ' ~ r.method ~ ' ' ~ r.path ~ ' ' ~ r.effect ~ ' ' ~ r.rules|join(' '))|lower }}">
+            <td data-label="Decision">{% if r.effect == "allow" %}<span class="badge badge-ok">Allow</span>{% else %}<span class="badge badge-deny">Deny</span>{% endif %}</td>
+            <td data-label="Tool"><code>{{ r.name }}</code></td>
+            <td data-label="Endpoint"><span class="method m-{{ r.method|lower }}">{{ r.method }}</span> <code class="path">{{ r.path }}</code></td>
+            <td data-label="Why">
+              {% for id in r.rules %}<a class="chip chip-link" href="#rule-{{ id }}">{{ id }}</a>{% endfor %}
+              <span class="muted small">{{ r.reason }}</span>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section" aria-labelledby="rules-h">
+  <div class="section-head"><h2 id="rules-h">Rules</h2><p class="muted small">Explicit deny always wins. No matching allow means deny.</p></div>
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="endpoints">
+        <thead><tr><th scope="col">Rule</th><th scope="col">Effect</th><th scope="col">Who</th><th scope="col">API</th><th scope="col">Covers</th><th scope="col">Tools</th></tr></thead>
+        <tbody>
+        {% for r in overview.rules %}
+          <tr id="rule-{{ r.id }}">
+            <td data-label="Rule"><code>{{ r.id }}</code>{% if r.description %}<div class="muted small">{{ r.description }}</div>{% endif %}</td>
+            <td data-label="Effect">{% if r.effect == "allow" %}<span class="badge badge-ok">Allow</span>{% else %}<span class="badge badge-deny">Deny</span>{% endif %}</td>
+            <td data-label="Who">{% for p in r.principals %}<span class="chip">{{ "everyone" if p == "*" else p }}</span>{% endfor %}</td>
+            <td data-label="API"><code>{{ "all APIs" if r.api == "*" else r.api }}</code></td>
+            <td data-label="Covers">{% for s in r.scope %}<code class="scope">{{ s }}</code>{% endfor %}</td>
+            <td data-label="Tools"><span>{{ r.tool_count }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="groups-h">
+  <div class="section-head"><h2 id="groups-h">Principal groups</h2><p class="muted small">A group matches if any of its roles, groups or users match.</p></div>
+  <div class="group-grid">
+    {% for g in overview.groups %}
+    <article class="card group-card">
+      <h3><code>{{ g.name }}</code></h3>
+      {% if g.roles %}<p class="kv-line"><span class="muted">Roles</span> {% for x in g.roles %}<span class="chip">{{ x }}</span>{% endfor %}</p>{% endif %}
+      {% if g.groups %}<p class="kv-line"><span class="muted">Groups</span> {% for x in g.groups %}<code class="scope">{{ x }}</code>{% endfor %}</p>{% endif %}
+      {% if g.users %}<p class="kv-line"><span class="muted">Users</span> {% for x in g.users %}<code class="scope">{{ x }}</code>{% endfor %}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

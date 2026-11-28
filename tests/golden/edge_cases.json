@@ -1,0 +1,295 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "body": null,
+      "description": "Recursive schema and 3.0 nullable\n\nHTTP: GET /nodes/{id}",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "header_X-Trace": {
+            "type": "string"
+          },
+          "path_id": {
+            "type": "string"
+          },
+          "query_id": {
+            "description": "clashes with the path param of the same name",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "score": {
+            "examples": [
+              3
+            ],
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "path_id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "edge__get_node",
+      "params": [
+        {
+          "explode": false,
+          "location": "path",
+          "prop": "path_id",
+          "required": true,
+          "style": "simple",
+          "wire_name": "id"
+        },
+        {
+          "explode": true,
+          "location": "query",
+          "prop": "query_id",
+          "required": false,
+          "style": "form",
+          "wire_name": "id"
+        },
+        {
+          "explode": false,
+          "location": "header",
+          "prop": "header_X-Trace",
+          "required": false,
+          "style": "simple",
+          "wire_name": "X-Trace"
+        },
+        {
+          "explode": true,
+          "location": "query",
+          "prop": "score",
+          "required": false,
+          "style": "form",
+          "wire_name": "score"
+        }
+      ],
+      "path": "/nodes/{id}",
+      "title": "Recursive schema and 3.0 nullable"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "body": {
+        "content_type": "application/json",
+        "required": true
+      },
+      "description": "HTTP: PUT /nodes/{id}",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "parent": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "parent": {
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "parent": {
+                        "description": "(recursive, truncated)",
+                        "type": "object"
+                      },
+                      "tags": {
+                        "examples": [
+                          [
+                            "a",
+                            "b"
+                          ]
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "tags": {
+                    "examples": [
+                      [
+                        "a",
+                        "b"
+                      ]
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              },
+              "tags": {
+                "examples": [
+                  [
+                    "a",
+                    "b"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ],
+        "type": "object"
+      },
+      "method": "PUT",
+      "name": "edge__put_node",
+      "params": [
+        {
+          "explode": false,
+          "location": "path",
+          "prop": "id",
+          "required": true,
+          "style": "simple",
+          "wire_name": "id"
+        }
+      ],
+      "path": "/nodes/{id}",
+      "title": null
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "body": {
+        "content_type": "application/x-www-form-urlencoded",
+        "required": false
+      },
+      "description": "HTTP: POST /form",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "properties": {
+              "a": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "method": "POST",
+      "name": "edge__submit_form",
+      "params": [],
+      "path": "/form",
+      "title": null
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "body": null,
+      "description": "HTTP: GET /this/is/a/really/long/path/that/keeps/going/and/going/forever/{thing}",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "thing": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "thing"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "edge__get_this_is_a_really_long_path_that_keeps_going_and_243229",
+      "params": [
+        {
+          "explode": false,
+          "location": "path",
+          "prop": "thing",
+          "required": true,
+          "style": "simple",
+          "wire_name": "thing"
+        }
+      ],
+      "path": "/this/is/a/really/long/path/that/keeps/going/and/going/forever/{thing}",
+      "title": null
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "body": null,
+      "description": "HTTP: GET /external",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "maximum": 100,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "edge__uses_external_ref",
+      "params": [
+        {
+          "explode": true,
+          "location": "query",
+          "prop": "limit",
+          "required": false,
+          "style": "form",
+          "wire_name": "limit"
+        }
+      ],
+      "path": "/external",
+      "title": null
+    }
+  ],
+  "warnings": [
+    "edge: POST /upload: skipped (unsupported request body content type: multipart/form-data)",
+    "edge: GET /cookie: skipped (cookie parameters are not supported in v1)"
+  ]
+}

@@ -1,0 +1,67 @@
+# Local development stack (spec 13).  `make dev`  or  `docker compose up --build`
+# Offline demo (Prism mocks instead of the public APIs):  `docker compose --profile offline up --build`
+
+services:
+  gateway:
+    build: { context: ., target: dev }
+    ports: ["8000:8000"]
+    env_file: [.env]
+    environment:
+      ENV: local
+      PUBLIC_BASE_URL: http://localhost:8000
+      OIDC_ISSUER: http://localhost:8080 # what tokens carry (browser-facing URL)
+      OIDC_DISCOVERY_URL: http://oidc:8080/.well-known/openid-configuration # how the container reaches it
+      SECRET_REDIS_CONNECTION_STRING: redis://redis:6379/0
+      # Set by `make dev-offline` to route the demo APIs to the Prism mocks (empty = public APIs).
+      PETSTORE_BASE_URL: ${PETSTORE_BASE_URL:-}
+      PETSTORE_TLS_VERIFY: ${PETSTORE_TLS_VERIFY:-}
+      OPEN_METEO_BASE_URL: ${OPEN_METEO_BASE_URL:-}
+      OPEN_METEO_TLS_VERIFY: ${OPEN_METEO_TLS_VERIFY:-}
+      UPSTREAM_ALLOW_PRIVATE_NETWORK: ${UPSTREAM_ALLOW_PRIVATE_NETWORK:-}
+    volumes:
+      - ./src:/src/src:ro
+      - ./config:/src/config:ro
+    depends_on:
+      oidc: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  oidc:
+    # Local mock OIDC issuer (devtools/mock_issuer.py): login form with demo users, PKCE, DCR, /dev/mint.
+    build: { context: ., target: dev }
+    command: ["python", "devtools/mock_issuer.py"]
+    ports: ["8080:8080"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      ISSUER: http://localhost:8080
+      AUDIENCE: mcp-gateway
+      KEY_FILE: /data/issuer-key.pem # stable signing key across restarts
+    volumes:
+      - oidc-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  # --- offline profile: Prism serves the vendored specs so the demo works without internet.
+  # `make dev-offline` starts these and points the gateway at them.
+  mock-petstore:
+    image: stoplight/prism:5
+    profiles: [offline]
+    command: mock -h 0.0.0.0 -p 4010 /specs/openapi.json
+    volumes: ["./config/apis/petstore:/specs:ro"]
+    ports: ["4010:4010"]
+
+  mock-open-meteo:
+    image: stoplight/prism:5
+    profiles: [offline]
+    command: mock -h 0.0.0.0 -p 4011 /specs/openapi.yaml
+    volumes: ["./config/apis/open-meteo:/specs:ro"]
+    ports: ["4011:4011"]
+
+volumes:
+  oidc-data:
