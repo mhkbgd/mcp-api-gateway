@@ -7,7 +7,7 @@ license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "aiohttp>=3.11",                 # transport for azure-identity / keyvault aio clients
-    "azure-identity>=1.27.0",
+    "azure-identity>=1.27.1",
     "azure-keyvault-secrets>=4.12.0",
     "cryptography>=50.0.2",
     "fastapi>=0.165.0",
